@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Actividad interactiva para analizar el dilema de Rosa y explorar decisiones de gestión del cambio en Empresa El Pacífico.">
+<title>El dilema de Rosa | Escenarios de decisión</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--bd:#d9e0ea;--tx:#1f2a37;--mut:#5b6677;
+  --hd:#1e3a5f;--ac:#2f6fb5;--soft:#e8f0fa;--good:#28734a;--warn:#9a6420;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--hd);color:#fff;padding:20px}
+header .inner,main{max-width:820px;margin:0 auto}
+header h1{margin:0;font-size:1.45rem}
+header p{margin:4px 0 0;opacity:.9}
+main{padding:18px 16px 30px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}
+.steps button,.choice button,.btn{font:inherit;cursor:pointer;border-radius:10px}
+.steps button{min-height:46px;padding:8px 5px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-size:.9rem}
+.steps button[aria-current="step"]{background:var(--soft);border-color:var(--ac);color:var(--tx);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:17px;margin-bottom:13px}
+h2{font-size:1.2rem;margin:0 0 10px}
+h3{font-size:1rem;color:var(--ac);margin:0 0 7px}
+p{margin:8px 0}
+.muted{color:var(--mut)}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.facts span,.tag{background:var(--soft);border-radius:8px;padding:5px 10px}
+.mail{border-left:4px solid var(--ac);background:var(--soft);border-radius:8px;padding:12px 14px}
+.mail p{margin:0 0 8px}.mail p:last-child{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+label{display:block;font-weight:600;margin:12px 0 5px}
+select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:10px}
+textarea{min-height:86px;resize:vertical}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.choice button{text-align:left;padding:11px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-height:62px}
+.choice button[aria-pressed="true"]{border:2px solid var(--ac);background:var(--soft)}
+.choice small{display:block;color:var(--mut);font-size:.85rem}
+.scenarios{display:grid;gap:9px;margin:12px 0}
+.scenario{border:1px solid var(--bd);border-radius:10px;padding:12px}
+.scenario b{display:block;color:var(--ac);margin-bottom:3px}
+.scenario.best{border-left:4px solid var(--good)}
+.scenario.prob{border-left:4px solid var(--ac)}
+.scenario.risk{border-left:4px dashed var(--warn)}
+.tag{margin:8px 0}
+.rating{letter-spacing:2px;color:var(--ac);white-space:nowrap}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.btn{border:1px solid var(--ac);background:var(--ac);color:white;padding:10px 17px;min-height:44px}
+.btn.secondary{background:transparent;color:var(--ac)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e0a52b;outline-offset:2px}
+.note{font-size:.92rem;color:var(--mut)}
+.status{min-height:1.5em;color:var(--good);font-size:.92rem}
+hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+@media(max-width:620px){
+ body{font-size:16px}header{padding:17px 14px}header h1{font-size:1.3rem}
+ main{padding:12px 10px 24px}.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .steps button{font-size:.84rem;min-height:48px}.card{padding:14px 12px}
+ .grid2,.choice{grid-template-columns:1fr}.choice button{min-height:58px;padding:13px}
+ .nav{position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:5}
+ .nav .btn{flex:1;min-height:48px}.btn{min-height:46px}
+ select,textarea{font-size:16px}textarea{min-height:110px}
+ .scenario{padding:11px}.facts span{font-size:.9rem}
+}
+@media(max-width:360px){header h1{font-size:1.18rem}.steps button{font-size:.78rem;padding:7px 3px}.nav{gap:6px}.nav .btn{padding:9px 8px}}
+.reset-row{display:flex;justify-content:flex-end;margin:4px 0 12px}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#0f1722;--card:#17212f;--bd:#344256;--tx:#e6ebf2;--mut:#aab6c7;--hd:#16304f;--ac:#79afe9;--soft:#1d2b3f;--good:#75c494;--warn:#e5b66e}
+}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <h1>El dilema de Rosa</h1>
+  <p>Gestión del cambio · Explora, analiza y contrasta escenarios de decisión</p>
+</div></header>
+<main>
+  <nav class="steps" id="steps" aria-label="Etapas de la actividad"></nav>
+  <section id="view"></section><p id="liveStatus" class="status" aria-live="polite" role="status"></p>
+  <div class="nav">
+    <button class="btn secondary" id="prev" type="button">← Atrás</button>
+    <button class="btn" id="next" type="button">Siguiente →</button>
+  </div>
+  <p class="note">Tu trabajo se mantiene en esta sesión del navegador. Descarga tu reflexión al finalizar para conservarla y llevarla al intercambio en parejas.</p><div class="reset-row"><button class="btn secondary" id="reset" type="button">Reiniciar actividad</button></div>
+</main>
+<script>
+"use strict";
+const PASOS=["1 · El caso","2 · Las fuerzas","3 · Escenarios","4 · Reflexión"];
+const OPC=[
+ {n:"Pausar",s:"Prudencia operativa",e:"Detener temporalmente la automatización y dominar primero el proceso manual.",
+  x:"Esta decisión prioriza la continuidad del negocio y permite conocer el proceso antes de proponer cambios. Reduce el riesgo inmediato, pero puede postergar indefinidamente una mejora necesaria.",
+  m:"Jorge valora la disciplina de Rosa; después de tres meses, ella vuelve a presentar la propuesta con mayor conocimiento del proceso.",
+  p:"Rosa continúa dedicando cuatro horas diarias a copiar y pegar información. El equipo no percibe mejoras en el proceso.",
+  r:"La propuesta pierde impulso y el ahorro de tiempo se posterga sin una fecha concreta.",
+  l:"Mantiene el estado actual. Por sí sola, no prepara a la organización para cambiar.",
+  c:"Acordar con Jorge una fecha y condiciones concretas para revisar nuevamente la propuesta.",v:2},
+ {n:"Hacerlo a escondidas",s:"Eficiencia clandestina",e:"Usar Power Query sin avisar y entregar el informe con el formato tradicional.",
+  x:"Busca demostrar resultados rápidamente, pero introduce un cambio sin acuerdo ni controles compartidos. Evita abordar la resistencia y puede deteriorar la confianza.",
+  m:"El informe sale a tiempo y sin errores; Jorge reconoce el resultado y deja pasar la falta de comunicación.",
+  p:"Si alguien pregunta cómo se elaboró el informe, Rosa queda expuesta y sin respaldo para explicar el procedimiento.",
+  r:"Un error o una diferencia en los datos puede confirmar los temores de Jorge y afectar seriamente la confianza.",
+  l:"Introduce una modificación unilateral; no equivale al descongelamiento planificado del modelo de Lewin.",
+  c:"No utilizar un procedimiento alternativo sin autorización. Proponer una prueba controlada y acordada.",v:1},
+ {n:"Doble esfuerzo",s:"Prueba paralela y generación de evidencia",e:"Preparar durante un periodo acordado el informe manual y el automatizado para comparar resultados.",
+  x:"Busca reducir la incertidumbre mediante evidencia. Puede ayudar a gestionar el temor al error, siempre que existan criterios de comparación, límites de tiempo y responsabilidades claras.",
+  m:"Los informes coinciden durante el periodo de prueba y Jorge autoriza avanzar con controles.",
+  p:"Jorge acepta la prueba con cautela y solicita más evidencia antes de decidir.",
+  r:"Jorge puede no autorizar la prueba o el trabajo duplicado puede sobrecargar a Rosa y afectar otras tareas.",
+  l:"Puede reducir algunas fuerzas limitantes —como el temor a errores— mediante evidencia y una prueba controlada.",
+  c:"Acordar alcance, duración, criterios de validación, supervisión y carga de trabajo antes de comenzar.",v:3},
+ {n:"Buscar un padrino",s:"Apoyo de un actor clave",e:"Mostrar un prototipo al Gerente Comercial, quien necesita recibir el reporte con mayor rapidez.",
+  x:"Busca incorporar a un actor que se beneficiaría de la mejora y podría respaldar la iniciativa. Sin embargo, acudir a él sin conversar antes con Jorge puede interpretarse como una desautorización.",
+  m:"El Gerente Comercial reconoce el valor de la propuesta y acuerda respaldar una evaluación junto con Jorge.",
+  p:"Jorge se entera de que Rosa buscó apoyo por otra vía y siente que se debilitó su autoridad.",
+  r:"Rosa puede quedar identificada como alguien que evita los canales de coordinación y compromete la relación con su jefe.",
+  l:"El apoyo de un actor clave puede fortalecer las fuerzas impulsoras; su efecto depende de cómo se gestione la relación con Jorge.",
+  c:"Conversar primero con Jorge y proponer que él invite al Gerente Comercial a evaluar el prototipo.",v:2}
+];
+let paso=0,sel=0,exploradas=new Set(),decisionInicial="",decisionFinal="",justificacionInicial="",reflexionFinal="",aprendizaje="",fuerzaLimitante="";
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function rating(v){return "●".repeat(v)+"○".repeat(3-v)+" · "+(["","Poco pertinente","Parcialmente pertinente","Muy pertinente"][v]);}
+function opciones(valor){return OPC.map((o,i)=>`<option value="${i}" ${valor===String(i)?"selected":""}>${i+1}. ${o.n}</option>`).join("");}
+function caso(){return `<div class="card">
+<h2>Empresa El Pacífico</h2><div class="facts"><span>120 trabajadores</span><span>5 sucursales</span></div>
+<p>En su primera semana, Rosa, practicante, debe consolidar diariamente cinco archivos Excel de ventas en un informe maestro. El procedimiento manual, basado en copiar y pegar información, toma aproximadamente <b>cuatro horas</b>.</p>
+<p>Rosa aprendió Power Query en la universidad. Prepara una demostración en video en la que realiza la consolidación en <b>cinco minutos y sin errores de consolidación</b>. Se la envía a su jefe, Jorge.</p>
+</div>
+<div class="card"><h3>La respuesta de Jorge</h3><div class="mail">
+<p>He visto tu video. Agradezco la iniciativa.</p>
+<p>Hace tres años, un consultor nos prometió exactamente lo mismo. Terminamos con pedidos duplicados, S/ 15,000 perdidos y dos renuncias. Yo fui el responsable y la Gerencia me lo recordó durante meses.</p>
+<p>No se puede arriesgar el informe de ventas de esta semana en un experimento. Si te equivocas, el problema no será tuyo (te irás en seis meses), será mío.</p>
+<p>Concéntrate en aprender el proceso actual. Cuando lleves tres meses haciendo el informe sin errores, entonces hablamos.</p>
+</div></div>
+<div class="card"><h2>Tu primera decisión</h2>
+<p>Antes de explorar los escenarios, elige la alternativa que inicialmente te parece más adecuada para Rosa.</p>
+<label for="initialChoice">¿Qué debería hacer Rosa?</label>
+<select id="initialChoice"><option value="">Selecciona una alternativa</option>${opciones(decisionInicial)}</select>
+<label for="initialWhy">¿Por qué elegirías esa alternativa?</label>
+<textarea id="initialWhy" placeholder="Escribe brevemente tu argumento...">${esc(justificacionInicial)}</textarea>
+<p class="note">Esta es tu posición inicial. Podrás revisarla después de analizar los escenarios.</p>
+</div>`;}
+function fuerzas(){return `<div class="card"><h2>¿Qué empuja y qué frena el cambio?</h2>
+<div class="grid2"><div><h3>Fuerzas impulsoras</h3><ul>
+<li>Ahorro potencial de cuatro horas diarias.</li><li>Reducción de errores de copiado.</li><li>Disponibilidad de una herramienta accesible.</li><li>El Gerente Comercial necesita información con mayor rapidez.</li></ul></div>
+<div><h3>Fuerzas limitantes</h3><ul>
+<li>Temor a repetir el error de hace tres años.</li><li>Jorge fue responsabilizado por aquel fracaso.</li><li>El equipo vivió las consecuencias de esa experiencia.</li><li>Existe una práctica arraigada: «si funciona, no lo toques».</li></ul></div></div></div>
+<div class="card"><h3>Detente a analizar</h3>
+<p>¿Cuál consideras que es la principal fuerza limitante en esta situación?</p>
+<p class="note">Piensa en la experiencia de Jorge, la responsabilidad que asume y la confianza en el proceso. No hay una respuesta automática: fundamenta tu interpretación.</p><label for="limitingForce">Tu análisis: ¿cuál es la principal fuerza limitante?</label><textarea id="limitingForce" placeholder="Explica cuál consideras que pesa más y por qué...">${esc(fuerzaLimitante)}</textarea>
+</div>`;}
+function escenarios(){let o=OPC[sel];return `<div class="card"><h2>Explora las cuatro alternativas</h2>
+<p class="note">Selecciona cada opción para revisar su lógica, posibles consecuencias y relación con el cambio organizacional.</p>
+<div class="choice">${OPC.map((x,i)=>`<button type="button" data-choice="${i}" aria-pressed="${i===sel}">${exploradas.has(i)?"✓ ":""}Opción ${i+1}: ${x.n}<small>${x.s}</small></button>`).join("")}</div>
+<button class="btn secondary" id="compare" type="button">Comparar las cuatro opciones</button>
+<div id="scenarioDetail">${detail(o,sel)}</div></div>`;}
+function detail(o,i){return `<h2>Opción ${i+1}: ${o.s}</h2><p class="muted">${o.e}</p><p>${o.x}</p>
+<div class="scenarios">
+<div class="scenario best"><b>▲ Mejor escenario</b>${o.m}</div>
+<div class="scenario prob"><b>● Escenario probable</b>${o.p}</div>
+<div class="scenario risk"><b>▼ Riesgo</b>${o.r}</div></div>
+<div class="tag"><b>Relación con Lewin:</b> ${o.l}</div>
+<div class="tag"><b>Valoración orientativa:</b> <span class="rating">${rating(o.v)}</span>
+<p class="note">La valoración es una referencia para el análisis, no una respuesta única. La pertinencia depende de cómo se implemente la decisión y de las condiciones del caso.</p></div>
+<div class="tag"><b>Aspecto que Rosa debería cuidar:</b> ${o.c}</div>`;}
+function comparacion(){return `<div class="card"><h2>Comparación de alternativas</h2><div class="scenarios">${OPC.map((o,i)=>`<div class="scenario"><b>${i+1}. ${o.n}</b><span class="rating">${rating(o.v)}</span><p>${o.l}</p></div>`).join("")}</div>
+<p class="note">La comparación orienta la discusión. Considera también la viabilidad, la continuidad operativa, la gestión de la resistencia y la confianza entre Rosa y Jorge.</p></div>`;}
+function reflexion(){return `<div class="card"><h2>Reflexión final individual</h2>
+<p>Después de explorar los escenarios, revisa tu decisión inicial. Tu elección final es independiente: puedes mantenerla o elegir cualquiera de las otras alternativas.</p>
+<label for="finalChoice">¿Qué alternativa recomendarías ahora?</label>
+<select id="finalChoice"><option value="">Selecciona una alternativa</option>${opciones(decisionFinal)}</select>
+<label for="finalWhy">¿Mantienes o cambias tu decisión inicial? Fundamenta tu respuesta considerando las fuerzas impulsoras, las fuerzas limitantes y las consecuencias de tu decisión.</label>
+<textarea id="finalWhy" placeholder="Explica tu razonamiento...">${esc(reflexionFinal)}</textarea>
+<label for="learning">¿Qué debería hacer Rosa para gestionar la relación con Jorge y facilitar el cambio?</label>
+<textarea id="learning" placeholder="Formula una recomendación concreta...">${esc(aprendizaje)}</textarea>
+<hr><p class="note">Descarga tu análisis para conservarlo y utilizarlo en el intercambio posterior con tu compañero o compañera.</p>
+<button class="btn" id="download" type="button">Descargar mi análisis (.txt)</button>
+<button class="btn secondary" id="copy" type="button">Copiar mi análisis</button><p class="status" id="status" aria-live="polite"></p>
+</div>
+<div class="card"><h3>Preparación para el trabajo en parejas</h3><p>Comparte tu decisión y tus argumentos. Identifiquen coincidencias y diferencias, contrasten los riesgos y construyan una recomendación conjunta para Rosa. Pueden combinar alternativas si justifican su viabilidad.</p></div>`;}
+function resumen(){let inicial=decisionInicial===""?"No seleccionada":OPC[Number(decisionInicial)].n;let final=decisionFinal;
+return `EL DILEMA DE ROSA — ANÁLISIS INDIVIDUAL\n\nDecisión inicial: ${inicial}\nJustificación inicial:\n${justificacionInicial||"Sin respuesta"}\n\nPrincipal fuerza limitante identificada:\n${fuerzaLimitante||"Sin respuesta"}\n\nAlternativas exploradas: ${[...exploradas].sort().map(i=>OPC[i].n).join(", ")||"Ninguna"}\n\nDecisión final: ${final===""?"No seleccionada":OPC[Number(final)].n}\nReflexión sobre la decisión:\n${reflexionFinal||"Sin respuesta"}\n\nRecomendación para Rosa:\n${aprendizaje||"Sin respuesta"}\n`;}
+function guardarCampos(){let a=$("initialChoice"),b=$("initialWhy"),c=$("finalChoice"),d=$("finalWhy"),f=$("learning"),g=$("limitingForce");if(a)decisionInicial=a.value;if(b)justificacionInicial=b.value;if(c)decisionFinal=c.value;if(d)reflexionFinal=d.value;if(f)aprendizaje=f.value;if(g)fuerzaLimitante=g.value;}
+function pintar(){guardarCampos();$("steps").innerHTML=PASOS.map((p,i)=>`<button type="button" data-step="${i}" ${i===paso?'aria-current="step"':""}>${p}</button>`).join("");
+$("view").innerHTML=[caso,fuerzas,escenarios,reflexion][paso]();
+$("prev").disabled=paso===0;$("next").disabled=paso===3;
+if(paso===2){let first=$("scenarioDetail");if(first)first.dataset.mode="detail";}
+window.scrollTo({top:0,behavior:"auto"});}
+document.addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;guardarCampos();
+if(b.dataset.step!==undefined){paso=Number(b.dataset.step);pintar();}
+else if(b.dataset.choice!==undefined){sel=Number(b.dataset.choice);exploradas.add(sel);pintar();}
+else if(b.id==="compare"){let box=$("scenarioDetail");if(box.dataset.mode==="comparison"){box.innerHTML=detail(OPC[sel],sel);box.dataset.mode="detail";b.textContent="Comparar las cuatro opciones";}else{box.innerHTML=comparacion();box.dataset.mode="comparison";b.textContent="Volver a la opción seleccionada";}}
+else if(b.id==="prev"){paso=Math.max(0,paso-1);pintar();}
+else if(b.id==="next"){paso=Math.min(3,paso+1);pintar();}
+else if(b.id==="download"){let blob=new Blob([resumen()],{type:"text/plain;charset=utf-8"});let url=URL.createObjectURL(blob);let a=document.createElement("a");a.href=url;a.download="analisis_dilema_de_rosa.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Tu análisis se ha preparado para descargar.";}
+else if(b.id==="reset"){if(confirm("¿Quieres borrar tus respuestas y reiniciar la actividad?")){paso=0;sel=0;exploradas=new Set();decisionInicial="";decisionFinal="";justificacionInicial="";reflexionFinal="";aprendizaje="";fuerzaLimitante="";pintar();}}
+else if(b.id==="copy"){let text=resumen(),status=$("status");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>status.textContent="Análisis copiado.",()=>status.textContent="No fue posible copiar automáticamente. Utiliza la descarga.");}else status.textContent="La copia automática no está disponible en este navegador. Utiliza la descarga.";}
+});
+document.addEventListener("change",e=>{if(e.target.id==="initialChoice")decisionInicial=e.target.value;if(e.target.id==="finalChoice")decisionFinal=e.target.value;});
+document.addEventListener("input",e=>{if(e.target.id==="limitingForce")fuerzaLimitante=e.target.value;});
+pintar();
+</script>
+</body>
+</html>
