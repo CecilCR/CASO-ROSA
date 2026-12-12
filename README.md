@@ -1,0 +1,1 @@
+La decisión pendiente: La dirección debe decidir en tres semanas si autoriza un piloto digital para el próximo ciclo. No hay acuerdo sobre cómo proteger la atención a docentes con menor familiaridad tecnológica.
